@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "document_date": "2026-12-03",
+  "language": "pt-BR",
+  "scope": "Tabelas 1 e 3 da comparação de estilos de Félix Auger-Aliassime, Andrey Rublev, Sebastian Korda e Jiří Lehečka.",
+  "method": {
+    "stroke_codes": {
+      "FH": "forehand",
+      "BH": "backhand"
+    },
+    "speed_conversion": {
+      "from": "mph",
+      "to": "km/h",
+      "multiplier": 1.609344,
+      "decimal_places": 1
+    },
+    "spin_unit": "rpm",
+    "missing_values": "null; corresponde a N/D no documento",
+    "research_cutoff_date": "2026-12-03",
+    "qualitative_table": "Síntese tática; não é medição nem classificação estatística.",
+    "measurement_notes": [
+      "As médias de forehand de Félix, Rublev e Lehecka compartilham a mesma fonte e o mesmo recorte.",
+      "Os registros de backhand usam amostras distintas e não sustentam ranking homogêneo entre os jogadores.",
+      "N/D significa valor não confirmado para a amostra indicada; não representa zero nem prova de inexistência de dados públicos.",
+      "Não combinar a velocidade de um período com a rotação de outro como se fossem uma única observação.",
+      "Os valores publicados são médias históricas; a data deste documento não os transforma em médias de 2026.",
+      "Não foram analisados vídeos dos quatro jogadores para este documento; a síntese se apoia nas fontes indicadas.",
+      "O documento não classifica o estilo, a velocidade ou a rotação dos golpes de Luka."
+    ]
+  },
+  "samples": [
+    {
+      "id": "fh_52w_feb2023",
+      "type": "rolling_52_weeks",
+      "reference_publication_date": "2023-02-20",
+      "exact_start_date": null,
+      "exact_end_date": null,
+      "surface": "not_specified",
+      "source_ids": [
+        "S6"
+      ],
+      "description_pt": "52 semanas anteriores à publicação de fevereiro de 2023; fonte comum para os três forehands publicados."
+    },
+    {
+      "id": "faa_bh_52w_mar2024",
+      "type": "rolling_52_weeks",
+      "reference_publication_date": "2024-03-23",
+      "exact_start_date": null,
+      "exact_end_date": null,
+      "surface": "not_specified",
+      "source_ids": [
+        "S7"
+      ],
+      "description_pt": "52 semanas, conforme notas ATP Miami de 23/03/2024. A passagem não explicita exclusão de slice."
+    },
+    {
+      "id": "lehecka_bh_indian_wells_2024_qf",
+      "type": "single_match",
+      "reference_publication_date": "2024-09-30",
+      "event": "Indian Wells",
+      "event_year": 2024,
+      "round": "QF",
+      "opponent": "Jannik Sinner",
+      "match_date": null,
+      "surface": "hard_outdoor",
+      "source_ids": [
+        "S8"
+      ],
+      "description_pt": "Uma partida: quartas de Indian Wells 2024 contra Sinner; publicada posteriormente nas notas do China Open. A passagem não explicita exclusão de slice."
+    }
+  ],
+  "observations": [
+    {
+      "player_id": "felix_auger_aliassime",
+      "player_name": "Félix Auger-Aliassime",
+      "stroke": "FH",
+      "mean_speed_mph": 78.4,
+      "mean_speed_kmh": 126.2,
+      "mean_spin_rpm": 3178,
+      "sample_id": "fh_52w_feb2023",
+      "source_ids": [
+        "S6"
+      ],
+      "missing_reason_pt": null
+    },
+    {
+      "player_id": "andrey_rublev",
+      "player_name": "Andrey Rublev",
+      "stroke": "FH",
+      "mean_speed_mph": 78.2,
+      "mean_speed_kmh": 125.9,
+      "mean_spin_rpm": 2917,
+      "sample_id": "fh_52w_feb2023",
+      "source_ids": [
+        "S6"
+      ],
+      "missing_reason_pt": null
+    },
+    {
+      "player_id": "sebastian_korda",
+      "player_name": "Sebastian Korda",
+      "stroke": "FH",
+      "mean_speed_mph": null,
+      "mean_speed_kmh": null,
+      "mean_spin_rpm": null,
+      "sample_id": null,
+      "source_ids": [],
+      "missing_reason_pt": {
+        "speed": "Não localizados valores com amostra comparável confirmada.",
+        "spin": "Não localizados valores com amostra comparável confirmada."
+      }
+    },
+    {
+      "player_id": "jiri_lehecka",
+      "player_name": "Jiří Lehečka",
+      "stroke": "FH",
+      "mean_speed_mph": 79.2,
+      "mean_speed_kmh": 127.5,
+      "mean_spin_rpm": 2992,
+      "sample_id": "fh_52w_feb2023",
+      "source_ids": [
+        "S6"
+      ],
+      "missing_reason_pt": null
+    },
+    {
+      "player_id": "felix_auger_aliassime",
+      "player_name": "Félix Auger-Aliassime",
+      "stroke": "BH",
+      "mean_speed_mph": 68,
+      "mean_speed_kmh": 109.4,
+      "mean_spin_rpm": null,
+      "sample_id": "faa_bh_52w_mar2024",
+      "source_ids": [
+        "S7"
+      ],
+      "missing_reason_pt": {
+        "speed": null,
+        "spin": "Rotação não informada na fonte para esse recorte."
+      }
+    },
+    {
+      "player_id": "andrey_rublev",
+      "player_name": "Andrey Rublev",
+      "stroke": "BH",
+      "mean_speed_mph": null,
+      "mean_speed_kmh": null,
+      "mean_spin_rpm": null,
+      "sample_id": null,
+      "source_ids": [],
+      "missing_reason_pt": {
+        "speed": "Não localizado conjunto com período claramente definido.",
+        "spin": "Não localizado conjunto com período claramente definido."
+      }
+    },
+    {
+      "player_id": "sebastian_korda",
+      "player_name": "Sebastian Korda",
+      "stroke": "BH",
+      "mean_speed_mph": null,
+      "mean_speed_kmh": null,
+      "mean_spin_rpm": null,
+      "sample_id": null,
+      "source_ids": [],
+      "missing_reason_pt": {
+        "speed": "Não localizados valores com amostra comparável confirmada.",
+        "spin": "Não localizados valores com amostra comparável confirmada."
+      }
+    },
+    {
+      "player_id": "jiri_lehecka",
+      "player_name": "Jiří Lehečka",
+      "stroke": "BH",
+      "mean_speed_mph": 72,
+      "mean_speed_kmh": 115.9,
+      "mean_spin_rpm": null,
+      "sample_id": "lehecka_bh_indian_wells_2024_qf",
+      "source_ids": [
+        "S8"
+      ],
+      "missing_reason_pt": {
+        "speed": null,
+        "spin": "Rotação não informada na fonte para essa partida."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "publisher": "USTA / US Open",
+      "title": "Felix Auger-Aliassime controls the court with powerful serving",
+      "publication_date": "2021-09-04",
+      "url": "https://www.usopen.org/en_US/news/articles/2021-09-04/felix_augeraliassime_controls_the_court_with_powerful_serving.html",
+      "supports": "Exemplo de saque + primeira bola de forehand de Félix, em uma partida contra Bautista Agut."
+    },
+    {
+      "id": "S2",
+      "publisher": "ATP / Tennis Data Innovations",
+      "title": "Nitto ATP Finals — Media Notes — 11 November 2024",
+      "publication_date": "2024-11-11",
+      "url": "https://www.atptour.com/-/media/078a517f589b4fb7b95aa46a765f3b7e.pdf",
+      "supports": "Posição agressiva de quadra e pressão ofensiva de Rublev."
+    },
+    {
+      "id": "S3",
+      "publisher": "ASAP Sports",
+      "title": "Sebastian Korda — Cincinnati press conference",
+      "publication_date": "2021-08-17",
+      "url": "https://www.asapsports.com/show_interview.php?id=168729",
+      "supports": "Descrição pelo próprio Korda de sua formação: agressividade, proximidade da linha, variedade e transição à rede."
+    },
+    {
+      "id": "S4",
+      "publisher": "ATP",
+      "title": "Sinner sweeps past Korda in Monte-Carlo, Tsitsipas advances",
+      "publication_date": "2024-04-10",
+      "url": "https://www.atptour.com/en/news/sinner-korda-monte-carlo-2024-wednesday",
+      "supports": "Avaliação qualitativa de Sinner sobre o estilo relativamente plano de Korda."
+    },
+    {
+      "id": "S5",
+      "publisher": "ATP",
+      "title": "Novak Djokovic defeats Jiri Lehecka at Australian Open",
+      "publication_date": "2025-01-19",
+      "url": "https://www.atptour.com/en/news/djokovic-lehecka-australian-open-2025-sunday",
+      "supports": "Descrição de Djokovic sobre o backhand plano e o estilo agressivo de Lehecka, em comparação com Machac."
+    },
+    {
+      "id": "S6",
+      "publisher": "ATP / Tennis Data Innovations / TennisViz",
+      "title": "Jiri Lehecka's Key To Success: Power. Lots Of Power.",
+      "publication_date": "2023-02-20",
+      "url": "https://www.atptour.com/en/news/lehecka-forehand-feature-february-2023",
+      "supports": "Médias de 52 semanas de velocidade e rotação do forehand de Félix, Rublev e Lehecka."
+    },
+    {
+      "id": "S7",
+      "publisher": "ATP / Tennis Data Innovations",
+      "title": "Miami Open — Media Notes — 23 March 2024, pages 5–6",
+      "publication_date": "2024-03-23",
+      "url": "https://www.atptour.com/-/media/1c5f8351482841468322e030bfb0b086.pdf",
+      "supports": "Seção Zverev–Auger-Aliassime: médias de 52 semanas e velocidade de backhand de Félix de 68 mph."
+    },
+    {
+      "id": "S8",
+      "publisher": "ATP / Tennis Data Innovations",
+      "title": "China Open — Media Notes — 30 September 2024, section Sinner–Lehecka",
+      "publication_date": "2024-09-30",
+      "url": "https://www.atptour.com/-/media/de7df6969f4d40bca2b548d50cf228e7.pdf",
+      "supports": "Velocidade de backhand de Lehecka de 72 mph referente ao QF de Indian Wells 2024 contra Sinner; a partida não é Beijing."
+    },
+    {
+      "id": "S9",
+      "publisher": "Australian Open",
+      "title": "Day 8 preview: Djokovic faces new challenge from Lehecka",
+      "publication_date": null,
+      "url": "https://ausopen.com/articles/news/day-8-preview-djokovic-faces-new-challenge-lehecka",
+      "supports": "Descrição de Djokovic sobre o saque, a agressividade e os golpes planos de Lehecka, no Australian Open 2025."
+    },
+    {
+      "id": "S10",
+      "publisher": "ATP",
+      "title": "Jiri Lehecka Defeats Federico Coria In Miami Opener",
+      "publication_date": "2023-03-23",
+      "url": "https://www.atptour.com/en/news/lehecka-coria-miami-2023-thursday",
+      "supports": "Exemplo de potência de fundo e intenção de avançar de Lehecka."
+    },
+    {
+      "id": "S11",
+      "publisher": "ATP / Tennis Data Innovations",
+      "title": "Madrid — Media Notes — 5 May 2024",
+      "publication_date": "2024-05-05",
+      "url": "https://www.atptour.com/-/media/1c7c2649b65a421cb65a694323ea128d.pdf",
+      "supports": "Análise do confronto Rublev–Félix em Rotterdam 2024: pressão pelos dois lados, inclusive backhand."
+    }
+  ]
+}
