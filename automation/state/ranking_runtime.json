@@ -1921,6 +1921,54 @@
           "rank": 1064
         }
       }
+    },
+    {
+      "at": "2026-12-12T05:24:27.966476Z",
+      "state": "SOURCE_ERROR",
+      "last_valid_date": "2026-10-26",
+      "error_code": "ranking_source_redirect",
+      "provenance": {
+        "page_kind": "athlete_profile",
+        "source": "itf",
+        "itf_player_id": "800625103",
+        "started_at": "2026-12-12T05:24:28.157212Z",
+        "dom_identity": "Luka Bojicic Ono",
+        "error_code": "ranking_source_redirect",
+        "cache_headers": {
+          "Date": "Sat, 12 Dec 2026 05:24:29 GMT",
+          "Cache-Control": "max-age=300"
+        },
+        "completed_at": "2026-12-12T05:24:31.515224Z",
+        "navigation_error": null,
+        "navigation_status": 200,
+        "atp_id": "B0UF",
+        "final_url": "[unexpected URL redacted]",
+        "page_title": "Luka Bojicic Ono Tennis Player Profile | ITF",
+        "singles": {
+          "http_status": 200,
+          "retrieved_at": "2026-12-12T05:24:31.258196Z",
+          "ranking_date": null,
+          "cache_headers": {
+            "Date": "Sat, 12 Dec 2026 05:24:31 GMT",
+            "Cache-Control": "max-age=900, public",
+            "Last-Modified": "Sat, 12 Dec 2026 05:24:30 GMT"
+          },
+          "json_object": true,
+          "rank": null
+        },
+        "doubles": {
+          "http_status": 200,
+          "retrieved_at": "2026-12-12T05:24:31.444886Z",
+          "ranking_date": "2026-12-07",
+          "cache_headers": {
+            "Date": "Sat, 12 Dec 2026 05:24:31 GMT",
+            "Cache-Control": "no-cache",
+            "Last-Modified": "Sat, 12 Dec 2026 05:24:31 GMT"
+          },
+          "json_object": true,
+          "rank": 1064
+        }
+      }
     }
   ]
 }
