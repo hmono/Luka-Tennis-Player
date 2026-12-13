@@ -4,12 +4,12 @@
     {
       "surface": "Hard (outdoor)",
       "w": 24,
-      "l": 33
+      "l": 35
     },
     {
       "surface": "Clay",
-      "w": 24,
-      "l": 60
+      "w": 25,
+      "l": 62
     },
     {
       "surface": "Grass",
@@ -23,6 +23,56 @@
     }
   ],
   "career_events": [
+    {
+      "date": "2026-12-07",
+      "season": "2026",
+      "category": "tournament",
+      "title": "M15 Lima Q-2R vs R. Vargas",
+      "location": "Lima",
+      "round": "Q-2R",
+      "source_note": "Lost 3-6 0-3 (ret.)",
+      "surface": "Clay"
+    },
+    {
+      "date": "2026-12-07",
+      "season": "2026",
+      "category": "tournament",
+      "title": "M15 Lima QF doubles vs A. Alvarado Berrospi/R. Varillas",
+      "location": "Lima",
+      "round": "QF",
+      "source_note": "Lost 6-2 6-7(1) 5-10 (w/ A. Souza)",
+      "surface": "Clay"
+    },
+    {
+      "date": "2026-12-07",
+      "season": "2026",
+      "category": "tournament",
+      "title": "M15 Lima 1R doubles vs V. Gurenko/J. Weekes",
+      "location": "Lima",
+      "round": "1R",
+      "source_note": "Won 7-6(4) 4-6 12-10 (w/ A. Souza)",
+      "surface": "Clay"
+    },
+    {
+      "date": "2026-11-30",
+      "season": "2026",
+      "category": "tournament",
+      "title": "Temuco ATP Challenger 75 1R vs C. Zarate",
+      "location": "Temuco",
+      "round": "1R",
+      "source_note": "Lost 3-6 4-6",
+      "surface": "Hard (outdoor)"
+    },
+    {
+      "date": "2026-11-30",
+      "season": "2026",
+      "category": "tournament",
+      "title": "Temuco ATP Challenger 75 1R doubles vs I. Marcondes/M. Zormann",
+      "location": "Temuco",
+      "round": "1R",
+      "source_note": "Lost 4-6 1-6 (w/ V. Costa Goncalves)",
+      "surface": "Hard (outdoor)"
+    },
     {
       "date": "2026-11-16",
       "season": "2026",
@@ -1225,7 +1275,7 @@
       "season_end_rank": 1870
     }
   ],
-  "last_updated": "2026-11-22",
+  "last_updated": "2026-12-13",
   "surface_breakdown_baseline": [
     {
       "surface": "Hard (outdoor)",
