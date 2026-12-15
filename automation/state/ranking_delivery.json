@@ -1283,6 +1283,44 @@
       "risk": null,
       "http_status": null,
       "delivered_to_device": false
+    },
+    {
+      "event_id": "edition:2026-12-14",
+      "channel": "sporting",
+      "event_type": "edition_digest",
+      "state": "planned",
+      "at": "2026-12-15T13:16:50.552470Z",
+      "message": "ATP Ranking — 2026-12-14\nSingles: informação indisponível na fonte | CH #1.827 (2025-12-01)\nDoubles: #1.078 (+205) | CH #1.061 (2026-11-30)",
+      "metadata": {
+        "snapshot_id": "sha256:3ed83bb5a4c512b5592b406dd7b834bdb8bd37ed780743bd4339f6f3dbd957c6",
+        "ranking_date": "2026-12-14",
+        "period": "2026-12-14"
+      },
+      "attempts": 0,
+      "attempt_id": null,
+      "provider": null,
+      "error_code": null,
+      "next_attempt_at": null,
+      "risk": null,
+      "http_status": null,
+      "delivered_to_device": false
+    },
+    {
+      "event_id": "ops:2c989a293ee1fed73e6f516ace78cac8176c3ee73a92b4b3b67e6aac6c0f36e5",
+      "channel": "operational",
+      "event_type": "operational",
+      "state": "planned",
+      "at": "2026-12-15T13:16:50.552470Z",
+      "message": "ATP monitor FRESH; data date: 2026-12-14; checked: 2026-12-15T13:16:50.552470Z; code: source_recovered",
+      "metadata": {},
+      "attempts": 0,
+      "attempt_id": null,
+      "provider": null,
+      "error_code": null,
+      "next_attempt_at": null,
+      "risk": null,
+      "http_status": null,
+      "delivered_to_device": false
     }
   ]
 }
