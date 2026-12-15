@@ -1321,6 +1321,23 @@
       "risk": null,
       "http_status": null,
       "delivered_to_device": false
+    },
+    {
+      "event_id": "ops:2c989a293ee1fed73e6f516ace78cac8176c3ee73a92b4b3b67e6aac6c0f36e5",
+      "channel": "operational",
+      "event_type": "operational",
+      "state": "suppressed",
+      "at": "2026-12-15T13:16:54.487507Z",
+      "message": "ATP monitor FRESH; data date: 2026-12-14; checked: 2026-12-15T13:16:50.552470Z; code: source_recovered",
+      "metadata": {},
+      "attempts": 0,
+      "attempt_id": null,
+      "provider": null,
+      "error_code": "actions_only",
+      "next_attempt_at": null,
+      "risk": null,
+      "http_status": null,
+      "delivered_to_device": false
     }
   ]
 }
