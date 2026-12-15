@@ -65,8 +65,8 @@ def _backfill(*, source: RankingSource, as_of: str, rankings_path: Path, state_p
         raise RankingSourceError("ranking_source_identity_mismatch")
     observation = RankingObservation(
         atp_id=raw.atp_id, name=raw.name, source=raw.source, ranking_date=raw.ranking_date,
-        singles=DisciplineRanking(rank=raw.singles.rank, points=raw.singles.points),
-        doubles=DisciplineRanking(rank=raw.doubles.rank, points=raw.doubles.points),
+        singles=DisciplineRanking(rank=raw.singles.rank, points=raw.singles.points, availability="unavailable" if raw.singles.status == "unavailable" else "confirmed"),
+        doubles=DisciplineRanking(rank=raw.doubles.rank, points=raw.doubles.points, availability="unavailable" if raw.doubles.status == "unavailable" else "confirmed"),
     )
     history = tuple(snapshot for snapshot in rankings.snapshots if snapshot.ranking_date < as_of)
     observation = enrich_with_baseline(observation, history=history, baseline_path=baseline_path)

@@ -203,8 +203,17 @@ class DeltaTests(unittest.TestCase):
         previous = snapshot(ranking_date="2026-09-14", singles_rank=1950, singles_high=1700)
         previous = replace(previous, singles=replace(previous.singles, career_high_date="2026-09-07"))
         current = snapshot(ranking_date="2026-09-21", singles_rank=1800, singles_high=1800)
+        current = replace(current, singles=replace(current.singles, career_high_date=current.ranking_date))
         delta = compare_snapshots(previous, current, (previous, revised, first))
         self.assertEqual(1800, delta.singles.new_career_high)
+
+    def test_current_and_future_snapshots_are_not_prior_history(self) -> None:
+        from dataclasses import replace
+        previous = snapshot(ranking_date="2026-09-01", singles_rank=2000, singles_high=2000)
+        current = snapshot(ranking_date="2026-09-08", singles_rank=1900, singles_high=1900)
+        current = replace(current, singles=replace(current.singles, career_high_date=current.ranking_date))
+        future = snapshot(ranking_date="2026-09-15", singles_rank=1800, singles_high=1800)
+        self.assertEqual(1900, compare_snapshots(previous, current, (previous, current, future)).singles.new_career_high)
 
     def test_rank_delta_sign_and_points_delta(self) -> None:
         previous = snapshot(singles_rank=2000, singles_points=4)
@@ -311,6 +320,8 @@ class DeltaTests(unittest.TestCase):
             captured_at="2026-09-08T12:00:00Z",
         )
 
+        from dataclasses import replace
+        new_high = replace(new_high, singles=replace(new_high.singles, career_high_date=new_high.ranking_date))
         high_delta = compare_snapshots(previous, new_high, history=(oldest, previous))
         tied_delta = compare_snapshots(new_high, tied, history=(oldest, previous, new_high))
         worse_delta = compare_snapshots(new_high, worse, history=(oldest, previous, new_high))
@@ -318,6 +329,43 @@ class DeltaTests(unittest.TestCase):
         self.assertEqual(1889, high_delta.singles.new_career_high)
         self.assertIsNone(tied_delta.singles.new_career_high)
         self.assertIsNone(worse_delta.singles.new_career_high)
+
+
+class AvailabilityTests(unittest.TestCase):
+    def test_unavailable_round_trip_and_historical_hash(self) -> None:
+        from dataclasses import replace
+        original = snapshot()
+        encoded = snapshot_to_dict(original)
+        self.assertNotIn("availability", encoded["singles"])
+        self.assertEqual(original.id, snapshot_from_dict(encoded).id)
+        unavailable = replace(original.singles, rank=None, points=None, availability="unavailable")
+        item = build_snapshot(replace(observation(), singles=unavailable), CAPTURED_AT)
+        self.assertEqual("unavailable", snapshot_to_dict(item)["singles"]["availability"])
+        self.assertEqual(item, snapshot_from_dict(snapshot_to_dict(item)))
+        with self.assertRaises(DomainValidationError):
+            replace(unavailable, points=0)
+        with self.assertRaises(DomainValidationError):
+            replace(unavailable, rank=100)
+
+    def test_unavailable_is_not_ranking_exit_or_entry(self) -> None:
+        from dataclasses import replace
+        previous = snapshot()
+        missing = replace(previous, singles=replace(previous.singles, rank=None, points=None, availability="unavailable"))
+        for before, after in ((previous, missing), (missing, previous)):
+            delta = compare_snapshots(before, after)
+            self.assertFalse(delta.singles.has_changes)
+            self.assertFalse(delta.singles.entered_ranking)
+            self.assertFalse(delta.singles.left_ranking)
+        self.assertIn("Singles: informação indisponível na fonte", format_message(missing, compare_snapshots(previous, missing)))
+        self.assertNotIn("não classificado", format_message(missing, None))
+
+    def test_existing_better_high_and_old_high_date_do_not_announce_record(self) -> None:
+        from dataclasses import replace
+        previous = snapshot(singles_rank=1283, singles_high=1283)
+        current = snapshot(ranking_date="2026-12-14", singles_rank=1078, singles_high=1061)
+        self.assertIsNone(compare_snapshots(previous, current).singles.new_career_high)
+        old_high = replace(current, singles=replace(current.singles, career_high_rank=1078, career_high_date="2026-11-30"))
+        self.assertIsNone(compare_snapshots(previous, old_high).singles.new_career_high)
 
 
 class MessageTests(unittest.TestCase):

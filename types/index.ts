@@ -60,6 +60,7 @@ export interface CareerData {
 }
 
 export interface RankingDisciplineSnapshot {
+  availability?: "confirmed" | "unavailable";
   rank: number | null;
   /** null when the provider does not publish points (ITF); never 0. */
   points: number | null;

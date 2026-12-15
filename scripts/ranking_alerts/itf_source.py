@@ -197,9 +197,9 @@ def _discipline(response: ItfOverviewResponse, discipline: str) -> tuple[RawDisc
     if len(entries) > 1:
         raise RankingSourceError("ranking_source_schema_changed")
     if not entries:
-        # Missing coverage provides neither an unranked fact nor an edition.
-        # Never borrow the other discipline's date to complete an observation.
-        raise RankingSourceError("ranking_source_incomplete")
+        # Absence is unknown coverage, never an unranked fact. This discipline
+        # has no publication date; the other may still have a verified ATP row.
+        return RawDisciplineRanking(status="unavailable", rank=None, points=None), None
     entry = entries[0]
     if "rank" not in entry:
         raise RankingSourceError("ranking_source_schema_changed")
@@ -237,14 +237,16 @@ def parse_capture(capture: ItfProfileCapture) -> RawRankingObservation:
         raise RankingSourceError("ranking_source_identity_mismatch")
     singles, singles_date = _discipline(capture.singles, "singles")
     doubles, doubles_date = _discipline(capture.doubles, "doubles")
-    if singles_date is None or doubles_date is None or singles_date != doubles_date:
-        # Both disciplines must explicitly confirm the same publication.
+    dates = {value for value in (singles_date, doubles_date) if value is not None}
+    if len(dates) != 1:
+        # No confirmed ATP publication, or conflicting publications. Missing
+        # coverage stays explicitly unavailable; it never inherits a rank/date.
         raise RankingSourceError("ranking_source_incomplete")
     return RawRankingObservation(
         source=SOURCE_NAME,
         atp_id=PLAYER_ATP_ID,
         name=PLAYER_NAME,
-        ranking_date=singles_date,
+        ranking_date=dates.pop(),
         singles=singles,
         doubles=doubles,
     )

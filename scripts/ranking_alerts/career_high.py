@@ -69,6 +69,8 @@ class CareerHighBaseline:
     verified_at: str
     singles: BaselineDiscipline
     doubles: BaselineDiscipline
+    singles_updates: tuple[BaselineDiscipline, ...] = ()
+    doubles_updates: tuple[BaselineDiscipline, ...] = ()
 
     def __post_init__(self) -> None:
         verified_at = _timestamp_value(self.verified_at)
@@ -81,6 +83,12 @@ class CareerHighBaseline:
             or self.doubles.ranking_date > verified_at[:10]
         ):
             _invalid()
+        for updates in (self.singles_updates, self.doubles_updates):
+            if not isinstance(updates, tuple) or any(
+                not isinstance(item, BaselineDiscipline)
+                or item.ranking_date > verified_at[:10] for item in updates
+            ):
+                _invalid()
 
 
 def _invalid() -> None:
@@ -142,7 +150,7 @@ def parse_baseline(value: Any) -> CareerHighBaseline:
     """Validate a decoded baseline document without exposing its contents."""
 
     required = {"schema_version", "player", "verified_at", "disciplines"}
-    if not isinstance(value, Mapping) or set(value) != required or value.get("schema_version") != 1:
+    if not isinstance(value, Mapping) or not required <= set(value) or set(value) - required - {"updates"} or value.get("schema_version") != 1:
         _invalid()
     player = value["player"]
     disciplines = value["disciplines"]
@@ -156,10 +164,18 @@ def parse_baseline(value: Any) -> CareerHighBaseline:
     ):
         _invalid()
     verified_at = _timestamp_value(value["verified_at"])
+    updates = value.get("updates", {})
+    if not isinstance(updates, Mapping) or set(updates) - {"singles", "doubles"}:
+        _invalid()
+    for rows in updates.values():
+        if not isinstance(rows, list):
+            _invalid()
     return CareerHighBaseline(
         verified_at=verified_at,
         singles=_discipline(disciplines["singles"], verified_at=verified_at),
         doubles=_discipline(disciplines["doubles"], verified_at=verified_at),
+        singles_updates=tuple(_discipline(row, verified_at=verified_at) for row in updates.get("singles", [])),
+        doubles_updates=tuple(_discipline(row, verified_at=verified_at) for row in updates.get("doubles", [])),
     )
 
 
@@ -221,8 +237,11 @@ def _enriched_discipline(
     history: Iterable[RankingSnapshot],
     observation_date: str,
     discipline: str,
+    updates: tuple[BaselineDiscipline, ...] = (),
 ) -> DisciplineRanking:
     candidates = [_High(rank=baseline.rank, ranking_date=baseline.ranking_date)]
+    candidates.extend(_High(rank=item.rank, ranking_date=item.ranking_date)
+                      for item in updates if item.ranking_date <= observation_date)
     candidates.extend(_history_highs(history, discipline=discipline, observation_date=observation_date))
     if ranking.rank is not None:
         candidates.append(_High(rank=ranking.rank, ranking_date=observation_date))
@@ -257,6 +276,7 @@ def enrich_career_high(
             history=snapshots,
             observation_date=observation.ranking_date,
             discipline="singles",
+            updates=baseline.singles_updates,
         ),
         doubles=_enriched_discipline(
             observation.doubles,
@@ -264,6 +284,7 @@ def enrich_career_high(
             history=snapshots,
             observation_date=observation.ranking_date,
             discipline="doubles",
+            updates=baseline.doubles_updates,
         ),
     )
 

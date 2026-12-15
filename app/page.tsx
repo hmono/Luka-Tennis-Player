@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { getPlayerProfile } from "@/lib/benchmarks";
-import { formatRank, getCareerHighs, getLatestRankings, getLatestRankingSnapshot } from "@/lib/career";
+import { formatRank, formatRankingDiscipline, getCareerHighs, getLatestRankings, getLatestRankingSnapshot } from "@/lib/career";
 
 const player = getPlayerProfile();
 const careerHighs = getCareerHighs();
@@ -119,7 +119,7 @@ export default function HomePage() {
           <div className="ls-dot" style={{ background: "var(--luka-itf)" }} />
           <span style={{ color: "var(--luka-itf)" }}>ITF M25/M15</span>
           <span style={{ color: "rgba(255,255,255,0.35)", fontSize: "8.5px", marginLeft: "4px" }}>
-            Last observed · ATP {formatRank(latestRankings?.singles.rank ?? null)} · {rankingDate ?? "date unknown"}
+            Last observed · ATP {formatRankingDiscipline(latestRankings?.singles)} · {rankingDate ?? "date unknown"}
           </span>
         </div>
         <span className="ls-arrow">——→</span>

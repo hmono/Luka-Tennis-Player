@@ -139,12 +139,39 @@ class ItfParserTests(unittest.TestCase):
                 parse_capture(capture(singles=None, singles_status=status))
             self.assertEqual(code, raised.exception.code)
 
-    def test_missing_either_atp_entry_fails_closed_without_borrowing_date(self) -> None:
+    def test_missing_atp_entry_is_unavailable_not_unranked(self) -> None:
         for discipline in ("singles", "doubles"):
             value = capture(**{discipline: {"rankings": [], "careerHighRankings": []}})
-            with self.subTest(discipline=discipline), self.assertRaises(RankingSourceError) as raised:
-                parse_capture(value)
-            self.assertEqual("ranking_source_incomplete", raised.exception.code)
+            with self.subTest(discipline=discipline):
+                observation = parse_capture(value)
+                self.assertEqual("unavailable", getattr(observation, discipline).status)
+                self.assertIsNone(getattr(observation, discipline).rank)
+                self.assertIsNone(capture_telemetry(value)[discipline]["ranking_date"])
+
+    def test_world_tennis_migration_keeps_strict_origin_and_identity(self) -> None:
+        for host in ("www.world.tennis", "www.itftennis.com"):
+            value = replace(capture(), final_url="https://" + host + PROFILE_PATH,
+                            dom_identity="Luka Bojicic Ono")
+            self.assertEqual("B0UF", parse_capture(value).atp_id)
+        for origin in ("http://www.world.tennis", "https://world.tennis.example.com",
+                       "https://www.world.tennis@evil.example", "https://user@www.world.tennis"):
+            with self.subTest(origin=origin), self.assertRaises(RankingSourceError):
+                parse_capture(replace(capture(), final_url=origin + PROFILE_PATH,
+                                      dom_identity="Luka Bojicic Ono"))
+
+    def test_december_live_shape_preserves_doubles_without_inventing_singles(self) -> None:
+        value = capture(
+            singles={"rankings": [{"name": "World Tennis Singles Ranking", "rank": 331,
+                                    "date": "14 December 2026"}]},
+            doubles={"rankings": [{"name": "ATP Doubles Ranking", "rank": 1078,
+                                    "date": "14 December 2026"}]},
+        )
+        observation = parse_capture(value)
+        self.assertEqual("2026-12-14", observation.ranking_date)
+        self.assertEqual(1078, observation.doubles.rank)
+        self.assertEqual("unavailable", observation.singles.status)
+        self.assertIsNone(observation.singles.rank)
+        self.assertIsNone(capture_telemetry(value)["singles"]["ranking_date"])
 
     def test_explicit_dated_null_rank_is_unranked_in_same_publication(self) -> None:
         value = capture(doubles={"rankings": [{"name": "ATP Doubles Ranking", "rank": None, "date": "21 September 2026"}]})

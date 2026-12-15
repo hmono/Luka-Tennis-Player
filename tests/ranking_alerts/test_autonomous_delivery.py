@@ -5,12 +5,13 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 sys.path.insert(0, str(SCRIPTS)) if str(SCRIPTS) not in sys.path else None
 from ranking_alerts.autonomous_delivery import (
     DeliveryLedger, deliver_autonomously, load_delivery, plan_digest,
-    plan_operational, plan_weekly_status, save_delivery,
+    plan_operational, plan_weekly_status, save_delivery, _weekly_position,
 )
 from ranking_alerts.domain import (
     DisciplineRanking, OutboxItem, RankingAlertState, RankingObservation, RankingsData,
@@ -227,6 +228,50 @@ class AutonomousDeliveryTests(unittest.TestCase):
         self.assertEqual(sent, unchanged)
         self.run_delivery(provider)
         self.assertEqual(1, len(provider.calls))
+
+    def test_weekly_message_marks_old_or_unconfirmed_positions_as_historical(self):
+        def snapshot(edition, rank):
+            return build_snapshot(RankingObservation(
+                atp_id="B0UF", name="Luka Bojicic Ono", source="itf",
+                ranking_date=edition,
+                singles=DisciplineRanking(rank=rank, points=None),
+                doubles=DisciplineRanking(rank=rank, points=None),
+            ), captured_at=edition + "T12:00:00Z")
+
+        history = RankingsData(snapshots=(snapshot("2026-10-19", 2400),
+                                          snapshot("2026-10-26", 2287)))
+        now = "2026-12-15T12:00:00Z"
+        for status in ("SOURCE_ERROR", "STALE", "NO_NEW_EDITION_OBSERVED"):
+            with self.subTest(status=status):
+                ledger = plan_weekly_status(DeliveryLedger(), period="2026-12-14",
+                    last_verified_date="2026-10-26", checked_at=now, now=now,
+                    status=status, rankings=history)
+                message = ledger.events[0]["message"]
+                self.assertTrue(message.startswith("⚠️ DADOS DESATUALIZADOS"))
+                self.assertIn("Última edição: 26/10/2026", message)
+                self.assertIn("Simples (posição histórica): #2.287", message)
+                self.assertIn("Duplas (posição histórica): #2.287", message)
+                self.assertNotIn("subiu", message)
+                self.assertNotIn("caiu", message)
+                self.assertNotIn("Variação desde", message)
+                self.assertIn("Consulta: 15/12/2026", message)
+
+        # A recent edition is still unconfirmed when the source failed or reports stale.
+        for status in ("SOURCE_ERROR", "STALE"):
+            with self.subTest(recent_status=status):
+                checked = "2026-10-27T12:00:00Z"
+                ledger = plan_weekly_status(DeliveryLedger(), period="2026-10-26",
+                    last_verified_date="2026-10-26", checked_at=checked, now=checked,
+                    status=status, rankings=history)
+                message = ledger.events[0]["message"]
+                self.assertIn("posição histórica", message)
+                self.assertNotIn("subiu", message)
+                self.assertNotIn("Variação desde", message)
+
+    def test_weekly_position_identifies_unavailable_source_data(self):
+        ranking = SimpleNamespace(availability="unavailable", rank=None, points=None)
+        self.assertEqual("Simples: informação indisponível na fonte",
+                         _weekly_position("Simples", ranking, object()))
 
     def test_weekly_message_has_clear_fallback_for_source_error_and_no_data(self):
         now = "2026-10-19T12:00:00Z"

@@ -31,26 +31,5 @@ jobs:
       - run: playwright install chromium --with-deps
       - name: Live source validation with no writes or provider requests
         run: |
-          python - <<'PYPROBE'
-          import json
-          from scripts.ranking_alerts.itf_source import capture_profile, capture_telemetry, _ranking_date
-          capture = capture_profile()
-          print("profile_telemetry=" + json.dumps(capture_telemetry(capture)))
-          allowed = {"ATP Singles Ranking", "ATP Doubles Ranking", "World Tennis Singles Ranking", "World Tennis Doubles Ranking"}
-          for name in ("singles", "doubles"):
-              response = getattr(capture, name)
-              payload = response.payload if isinstance(response.payload, dict) else {}
-              result = {"discipline": name}
-              for key in ("rankings", "careerHighRankings"):
-                  result[key] = []
-                  for entry in payload.get(key, [])[:10]:
-                      if not isinstance(entry, dict) or entry.get("name") not in allowed:
-                          continue
-                      rank = entry.get("rank")
-                      if rank is not None and (type(rank) is not int or rank <= 0):
-                          continue
-                      result[key].append({"name": entry["name"], "rank": rank, "date": _ranking_date(entry["date"])})
-              print("profile_rankings=" + json.dumps(result))
-          PYPROBE
           python scripts/autonomous_rankings.py run --dry-run
           test -z "$(git status --porcelain -- data automation)"

@@ -5,6 +5,7 @@ import {
   getSurfaceBreakdown,
   parseRank,
   formatRank,
+  formatRankingDiscipline,
   inferResult,
   isDoubles,
   cleanTournamentTitle,
@@ -18,7 +19,7 @@ import {
   getRankingSnapshots,
 } from "@/lib/career";
 import { getPlayerProfile } from "@/lib/benchmarks";
-import type { CareerEvent, SurfaceRecord } from "@/types";
+import type { CareerEvent, RankingDisciplineSnapshot, SurfaceRecord } from "@/types";
 
 // ── base helpers ──────────────────────────────────────────────
 
@@ -70,9 +71,9 @@ const itfSeasonRows = rankingEvents
 // ATP rankings are read exclusively from the structured weekly snapshots.
 const atpSinglesCareerHigh = careerHighs?.singles ?? null;
 const atpDoublesCareerHigh = careerHighs?.doubles ?? null;
-const atpSinglesCurrent = latestRankings?.singles.rank ?? null;
-const formatRankWithPoints = (ranking: { rank: number | null; points: number | null }): string =>
-  ranking.points == null ? formatRank(ranking.rank) : `${formatRank(ranking.rank)} · ${ranking.points} pts`;
+const atpSinglesCurrent = latestRankings?.singles;
+const formatRankWithPoints = (ranking: RankingDisciplineSnapshot): string =>
+  ranking.points == null ? formatRankingDiscipline(ranking) : `${formatRankingDiscipline(ranking)} · ${ranking.points} pts`;
 const atpSeasonRows = rankingSnapshots.map((snapshot) => ({
   season: snapshot.ranking_date,
   peak: formatRankWithPoints(snapshot.singles),
@@ -179,7 +180,7 @@ export default function CareerPage() {
         <div className="ls-item active">
           <div className="ls-dot" style={{ background: "var(--luka-itf)" }} />
           <span style={{ color: "var(--luka-itf)" }}>ITF M25/M15</span>
-          <span style={{ color: "rgba(255,255,255,0.35)", fontSize: "8.5px", marginLeft: "4px" }}>Last observed · {formatRank(atpSinglesCurrent)} · {rankingDate ?? "date unknown"}</span>
+          <span style={{ color: "rgba(255,255,255,0.35)", fontSize: "8.5px", marginLeft: "4px" }}>Last observed · {formatRankingDiscipline(atpSinglesCurrent)} · {rankingDate ?? "date unknown"}</span>
         </div>
         <span className="ls-arrow">——→</span>
         <div className="ls-item">

@@ -283,6 +283,8 @@ def _pretty_date(value: str) -> str:
 
 def _weekly_position(label: str, ranking: DisciplineRanking,
                      change: DisciplineDelta | None) -> str:
+    if getattr(ranking, "availability", "confirmed") == "unavailable":
+        return f"{label}: informação indisponível na fonte"
     position = ("não classificado" if ranking.rank is None
                 else f"#{ranking.rank:,}".replace(",", "."))
     if change is not None:
@@ -306,7 +308,11 @@ def plan_weekly_status(ledger: DeliveryLedger, *, period: str, last_verified_dat
     """Readable weekly summary of the latest verified facts; never replan a sent period."""
     _date(period)
     checked_local = _time(checked_at).astimezone(ZoneInfo("America/Sao_Paulo"))
-    lines = ["Ranking ATP — Luka Bojicic Ono"]
+    outdated = (status in {"SOURCE_ERROR", "STALE"} or
+                (last_verified_date is not None and
+                 (checked_local.date() - date.fromisoformat(_date(last_verified_date))).days > 14))
+    lines = (["⚠️ DADOS DESATUALIZADOS OU ATUALIZAÇÃO NÃO CONFIRMADA"] if outdated else [])
+    lines.append("Ranking ATP — Luka Bojicic Ono")
     lines.append("Última edição: " + (_pretty_date(last_verified_date) if last_verified_date else "indisponível"))
 
     effective = effective_snapshots(rankings.snapshots) if rankings is not None else ()
@@ -317,12 +323,13 @@ def plan_weekly_status(ledger: DeliveryLedger, *, period: str, last_verified_dat
     else:
         previous = next((item for item in reversed(effective)
                          if item.ranking_date < current.ranking_date), None)
-        delta = compare_snapshots(previous, current, effective) if previous else None
+        delta = compare_snapshots(previous, current, effective) if previous and not outdated else None
+        suffix = " (posição histórica)" if outdated else ""
         lines.extend((
-            _weekly_position("Simples", current.singles, delta.singles if delta else None),
-            _weekly_position("Duplas", current.doubles, delta.doubles if delta else None),
+            _weekly_position("Simples" + suffix, current.singles, delta.singles if delta else None),
+            _weekly_position("Duplas" + suffix, current.doubles, delta.doubles if delta else None),
         ))
-        if previous:
+        if previous and not outdated:
             lines.append("Variação desde " + _pretty_date(previous.ranking_date) + ".")
 
     if status == "NO_NEW_EDITION_OBSERVED":

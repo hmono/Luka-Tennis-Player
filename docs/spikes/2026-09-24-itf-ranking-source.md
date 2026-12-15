@@ -33,7 +33,7 @@ durante a animação de contagem. Somente a API é fonte; o DOM nunca é lido.
 | 3 | Posição e pontos | Rank OK; pontos não publicados → `points: null` (decisão D1) |
 | 4 | Data oficial | OK, publicação de segunda-feira |
 | 5 | Cobertura >2000 | OK (2205) |
-| 6 | Não classificado | Resposta bem formada sem entrada ATP → `unranked`; resposta malformada → falha |
+| 6 | Não classificado | Ausência de entrada ATP → `unavailable` (corrigido em 15/12); apenas null explícito e datado → `unranked`; resposta malformada → falha |
 | 7 | Duas publicações | Pendente; primeira coleta agendada sem alerta (decisão D4a) |
 | 8 | Runner GitHub | OK |
 | 9 | Auth/custo/quota | Nenhum; mesmo risco de ToS já aceito para `career.json` |
@@ -58,3 +58,35 @@ durante a animação de contagem. Somente a API é fonte; o DOM nunca é lido.
 - `ranking_correction` preservado para revisão de publicação já entregue.
 - Limitação: silêncio na terça significa "sem publicação nova" ou job
   vermelho no GitHub; não há alerta de falha via WhatsApp.
+
+## Correção de 15/12/2026
+
+A consulta de produção recebeu duplas #1078 (14/12), mas rejeitou a navegação
+para o novo domínio oficial `www.world.tennis`. O parser também bloqueava ambas
+as modalidades quando a fonte omitia a entrada ATP de simples. Isso mantinha
+o último snapshot em 26/10, inclusive sua antiga variação e recorde.
+
+A qualificação sem envio [49534953611](https://github.com/hmono/Luka-Tennis-Player/actions/runs/49534953611)
+confirmou a identidade do atleta, HTTP 200 e os campos públicos em 15/12 às
+12:00 UTC: simples contém somente World Tennis #331 (14/12), além do recorde
+ATP #1827 (01/12/2025); duplas contém ATP #1078 (14/12) e recorde #1061
+(30/11). World Tennis #331 não é uma posição ATP e não é convertido para uma.
+O teste dessa primeira execução ainda falhou na ausência de simples, como
+esperado antes da correção de cobertura.
+
+- Somente os dois hosts oficiais, HTTPS, caminho exato e identidade validada
+  são aceitos. A coleta passa a usar o domínio atual.
+- Ausência ATP é persistida como `availability: unavailable`, com rank e
+  pontos nulos. Não significa saída do ranking. A data geral do snapshot
+  representa a edição ATP comprovada; a modalidade indisponível não recebe
+  confirmação de ranking nessa data. Datas ATP conflitantes continuam inválidas.
+- O campo novo é omitido nos dados confirmados, preservando hashes e recibos
+  antigos. Deltas não atravessam um intervalo de informação indisponível.
+- A âncora original de recordes permanece. `updates` inclui evidências novas,
+  aplicadas somente a partir da data do recorde, preservando backfills anteriores.
+- Erros de consulta e registros com mais de 14 dias recebem aviso no início do
+  resumo, posições históricas e nenhuma variação reapresentada como atual.
+
+A correção não modifica snapshots nem recibos de envio em produção. A próxima
+coleta após publicação da versão registra a nova edição pelos mecanismos já
+existentes de persistência e deduplicação.

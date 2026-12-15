@@ -58,6 +58,25 @@ class CareerHighBaselineTests(unittest.TestCase):
         self.assertNotIn("UNVERIFIED", document_text)
         self.assertIn("GetPlayerOverview", json.loads(document_text)["disciplines"]["singles"]["reference"])
 
+    def test_verified_update_is_applied_only_from_its_effective_date(self) -> None:
+        baseline = load_baseline(DEFAULT_BASELINE_PATH)
+        older = enrich_career_high(observation(ranking_date="2026-10-26",
+            singles_rank=2239, doubles_rank=1283), baseline=baseline)
+        current = enrich_career_high(observation(ranking_date="2026-12-14",
+            singles_rank=None, doubles_rank=1078), baseline=baseline)
+        self.assertEqual((1283, "2026-10-26"),
+            (older.doubles.career_high_rank, older.doubles.career_high_date))
+        self.assertEqual((1061, "2026-11-30"),
+            (current.doubles.career_high_rank, current.doubles.career_high_date))
+
+    def test_invalid_verified_updates_fail_closed(self) -> None:
+        for updates in ({"unknown": []}, {"singles": "bad"}, {"doubles": [{
+            "rank": 1000, "ranking_date": "2026-01-02", "reference": "Future"}]}):
+            value = document()
+            value["updates"] = updates
+            with self.subTest(updates=updates), self.assertRaises(CareerHighBaselineError):
+                parse_baseline(value)
+
     def test_missing_and_placeholder_baselines_fail_closed(self) -> None:
         with self.assertRaises(CareerHighBaselineError):
             load_baseline(Path("missing-baseline.json"))
