@@ -24,7 +24,8 @@ SOURCE_NAME = "itf"
 # Versioned identity crosswalk: the ITF profile id that belongs to ATP B0UF.
 # Verified 2026-09-24 against the profile page title and the ATP rank/date.
 ITF_PLAYER_ID = "800625103"
-ITF_BASE_URL = "https://www.itftennis.com"
+ITF_BASE_URL = "https://www.world.tennis"
+PROFILE_HOSTS = frozenset({"www.world.tennis", "www.itftennis.com"})
 PROFILE_PATH = f"/en/players/luka-bojicic-ono/{ITF_PLAYER_ID}/bra/mt/s/overview/"
 OVERVIEW_PATH = "/tennis/api/PlayerApi/GetPlayerOverview"
 MATCH_TYPE_CODES: Mapping[str, str] = {"singles": "S", "doubles": "D"}
@@ -90,7 +91,7 @@ def _cache_headers(headers: Mapping[str, str]) -> dict[str, str]:
 
 def _is_profile_url(url: str) -> bool:
     parts = urlsplit(url)
-    return parts.scheme == "https" and parts.netloc == "www.itftennis.com" and parts.path.rstrip("/") == PROFILE_PATH.rstrip("/")
+    return parts.scheme == "https" and parts.netloc in PROFILE_HOSTS and parts.path.rstrip("/") == PROFILE_PATH.rstrip("/")
 
 
 def _safe_url(url: str | None) -> str | None:
