@@ -77,8 +77,13 @@ class DisciplineRanking:
     points: int | None
     career_high_rank: int | None = None
     career_high_date: str | None = None
+    availability: str = "confirmed"
 
     def __post_init__(self) -> None:
+        if self.availability not in {"confirmed", "unavailable"}:
+            raise DomainValidationError("invalid_availability")
+        if self.availability == "unavailable" and (self.rank is not None or self.points is not None):
+            raise DomainValidationError("invalid_unavailable_ranking")
         if self.rank is not None and (not isinstance(self.rank, int) or isinstance(self.rank, bool) or self.rank <= 0):
             raise DomainValidationError("invalid_rank")
         if self.points is not None and (
@@ -269,12 +274,15 @@ class RankingAlertState:
 
 
 def _discipline_dict(value: DisciplineRanking) -> dict[str, Any]:
-    return {
+    result = {
         "rank": value.rank,
         "points": value.points,
         "career_high_rank": value.career_high_rank,
         "career_high_date": value.career_high_date,
     }
+    if value.availability == "unavailable":
+        result["availability"] = "unavailable"
+    return result
 
 
 def _canonical_observation(observation: RankingObservation) -> dict[str, Any]:
@@ -367,7 +375,10 @@ def _discipline_delta(
     previous: DisciplineRanking,
     current: DisciplineRanking,
     known_high: int | None,
+    current_date: str,
 ) -> DisciplineDelta:
+    if previous.availability == "unavailable" or current.availability == "unavailable":
+        return DisciplineDelta()
     entered = previous.rank is None and current.rank is not None
     left = previous.rank is not None and current.rank is None
     rank_delta = previous.rank - current.rank if previous.rank is not None and current.rank is not None else None
@@ -376,7 +387,11 @@ def _discipline_delta(
         if current.points is not None and previous.points is not None
         else None
     )
-    new_high = current.rank if current.rank is not None and (known_high is None or current.rank < known_high) else None
+    new_high = current.rank if (
+        current.rank is not None and current.rank == current.career_high_rank
+        and (current.career_high_date is None or current.career_high_date == current_date)
+        and known_high is not None and current.rank < known_high
+    ) else None
     return DisciplineDelta(
         rank_delta=rank_delta,
         points_delta=points_delta,
@@ -391,12 +406,12 @@ def compare_snapshots(
     current: RankingSnapshot,
     history: Iterable[RankingSnapshot] = (),
 ) -> RankingDelta:
-    prior = tuple(history)
-    if all(item.id != previous.id for item in prior):
+    prior = tuple(item for item in history if item.ranking_date < current.ranking_date)
+    if previous.ranking_date < current.ranking_date and all(item.id != previous.id for item in prior):
         prior = prior + (previous,)
     return RankingDelta(
-        singles=_discipline_delta(previous.singles, current.singles, _known_high(prior, "singles")),
-        doubles=_discipline_delta(previous.doubles, current.doubles, _known_high(prior, "doubles")),
+        singles=_discipline_delta(previous.singles, current.singles, _known_high(prior, "singles"), current.ranking_date),
+        doubles=_discipline_delta(previous.doubles, current.doubles, _known_high(prior, "doubles"), current.ranking_date),
     )
 
 
@@ -416,7 +431,9 @@ def _career_high(ranking: DisciplineRanking) -> str:
 
 
 def _discipline_line(label: str, ranking: DisciplineRanking, delta: DisciplineDelta | None) -> str:
-    if delta is None:
+    if ranking.availability == "unavailable":
+        rank_part = "informação indisponível na fonte"
+    elif delta is None:
         rank_part = _rank(ranking.rank)
     elif delta.entered_ranking:
         rank_part = f"{_rank(ranking.rank)} (entrou no ranking)"
@@ -463,13 +480,14 @@ def discipline_from_dict(value: Any) -> DisciplineRanking:
     if not isinstance(value, Mapping):
         raise DomainValidationError("atp_incomplete_observation")
     required = {"rank", "points", "career_high_rank", "career_high_date"}
-    if set(value) != required:
+    if set(value) not in (required, required | {"availability"}):
         raise DomainValidationError("atp_schema_changed")
     return DisciplineRanking(
         rank=value["rank"],
         points=value["points"],
         career_high_rank=value["career_high_rank"],
         career_high_date=value["career_high_date"],
+        availability=value.get("availability", "confirmed"),
     )
 
 

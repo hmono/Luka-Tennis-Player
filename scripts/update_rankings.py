@@ -447,8 +447,8 @@ def _observation_from_source(
         name=value.name,
         ranking_date=value.ranking_date,
         source=value.source,
-        singles=DisciplineRanking(rank=value.singles.rank, points=value.singles.points),
-        doubles=DisciplineRanking(rank=value.doubles.rank, points=value.doubles.points),
+        singles=DisciplineRanking(rank=value.singles.rank, points=value.singles.points, availability="unavailable" if value.singles.status == "unavailable" else "confirmed"),
+        doubles=DisciplineRanking(rank=value.doubles.rank, points=value.doubles.points, availability="unavailable" if value.doubles.status == "unavailable" else "confirmed"),
     )
     if rankings.snapshots and observation.ranking_date < rankings.snapshots[-1].ranking_date:
         raise RankingSourceError("ranking_source_stale")

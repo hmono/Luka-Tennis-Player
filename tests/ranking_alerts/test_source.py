@@ -38,6 +38,12 @@ class SourceContractTests(unittest.TestCase):
 
         self.assertEqual("invalid_unranked_rank", str(raised.exception))
 
+    def test_unavailable_requires_both_values_absent(self) -> None:
+        self.assertEqual("unavailable", RawDisciplineRanking(status="unavailable", rank=None, points=None).status)
+        for rank, points in ((1, None), (None, 0)):
+            with self.subTest(rank=rank, points=points), self.assertRaises(ValueError):
+                RawDisciplineRanking(status="unavailable", rank=rank, points=points)
+
     def test_status_is_explicit_and_closed(self) -> None:
         with self.assertRaises(ValueError) as raised:
             RawDisciplineRanking(status="missing", rank=None, points=0)  # type: ignore[arg-type]

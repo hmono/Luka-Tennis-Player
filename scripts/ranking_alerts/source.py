@@ -45,14 +45,14 @@ class RankingSourceError(RuntimeError):
 class RawDisciplineRanking:
     """Ranking values supplied by a provider before domain validation."""
 
-    status: Literal["ranked", "unranked"]
+    status: Literal["ranked", "unranked", "unavailable"]
     rank: int | None
     # ``None`` means the provider does not publish points (e.g. ITF); it is
     # distinct from ``0`` points and must never be inferred.
     points: int | None
 
     def __post_init__(self) -> None:
-        if self.status not in {"ranked", "unranked"}:
+        if self.status not in {"ranked", "unranked", "unavailable"}:
             raise ValueError("invalid_ranking_status")
         if self.points is not None and (
             isinstance(self.points, bool) or not isinstance(self.points, int) or self.points < 0
@@ -61,6 +61,9 @@ class RawDisciplineRanking:
         if self.status == "ranked":
             if isinstance(self.rank, bool) or not isinstance(self.rank, int) or self.rank <= 0:
                 raise ValueError("invalid_ranked_rank")
+        elif self.status == "unavailable":
+            if self.rank is not None or self.points is not None:
+                raise ValueError("invalid_unavailable_ranking")
         elif self.rank is not None:
             raise ValueError("invalid_unranked_rank")
 

@@ -24,7 +24,8 @@ SOURCE_NAME = "itf"
 # Versioned identity crosswalk: the ITF profile id that belongs to ATP B0UF.
 # Verified 2026-09-24 against the profile page title and the ATP rank/date.
 ITF_PLAYER_ID = "800625103"
-ITF_BASE_URL = "https://www.itftennis.com"
+ITF_BASE_URL = "https://www.world.tennis"
+PROFILE_HOSTS = frozenset({"www.world.tennis", "www.itftennis.com"})
 PROFILE_PATH = f"/en/players/luka-bojicic-ono/{ITF_PLAYER_ID}/bra/mt/s/overview/"
 OVERVIEW_PATH = "/tennis/api/PlayerApi/GetPlayerOverview"
 MATCH_TYPE_CODES: Mapping[str, str] = {"singles": "S", "doubles": "D"}
@@ -90,7 +91,7 @@ def _cache_headers(headers: Mapping[str, str]) -> dict[str, str]:
 
 def _is_profile_url(url: str) -> bool:
     parts = urlsplit(url)
-    return parts.scheme == "https" and parts.netloc == "www.itftennis.com" and parts.path.rstrip("/") == PROFILE_PATH.rstrip("/")
+    return parts.scheme == "https" and parts.netloc in PROFILE_HOSTS and parts.path.rstrip("/") == PROFILE_PATH.rstrip("/")
 
 
 def _safe_url(url: str | None) -> str | None:
@@ -196,9 +197,9 @@ def _discipline(response: ItfOverviewResponse, discipline: str) -> tuple[RawDisc
     if len(entries) > 1:
         raise RankingSourceError("ranking_source_schema_changed")
     if not entries:
-        # Missing coverage provides neither an unranked fact nor an edition.
-        # Never borrow the other discipline's date to complete an observation.
-        raise RankingSourceError("ranking_source_incomplete")
+        # Absence is unknown coverage, never an unranked fact. This discipline
+        # has no publication date; the other may still have a verified ATP row.
+        return RawDisciplineRanking(status="unavailable", rank=None, points=None), None
     entry = entries[0]
     if "rank" not in entry:
         raise RankingSourceError("ranking_source_schema_changed")
@@ -236,14 +237,16 @@ def parse_capture(capture: ItfProfileCapture) -> RawRankingObservation:
         raise RankingSourceError("ranking_source_identity_mismatch")
     singles, singles_date = _discipline(capture.singles, "singles")
     doubles, doubles_date = _discipline(capture.doubles, "doubles")
-    if singles_date is None or doubles_date is None or singles_date != doubles_date:
-        # Both disciplines must explicitly confirm the same publication.
+    dates = {value for value in (singles_date, doubles_date) if value is not None}
+    if len(dates) != 1:
+        # No confirmed ATP publication, or conflicting publications. Missing
+        # coverage stays explicitly unavailable; it never inherits a rank/date.
         raise RankingSourceError("ranking_source_incomplete")
     return RawRankingObservation(
         source=SOURCE_NAME,
         atp_id=PLAYER_ATP_ID,
         name=PLAYER_NAME,
-        ranking_date=singles_date,
+        ranking_date=dates.pop(),
         singles=singles,
         doubles=doubles,
     )

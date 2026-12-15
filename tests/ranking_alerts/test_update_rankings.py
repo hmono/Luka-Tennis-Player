@@ -370,6 +370,16 @@ class UpdateRankingsIntegrationTests(unittest.TestCase):
         self.assertIsNone(supplied.singles.career_high_rank)
         enrich.assert_called_once_with(supplied, history=(), baseline_path=baseline_path)
 
+    def test_raw_unavailable_status_reaches_enrichment(self) -> None:
+        raw = RawRankingObservation(source="atp-pdf", atp_id="B0UF", name="Luka Bojicic Ono",
+            ranking_date="2026-08-31",
+            singles=RawDisciplineRanking(status="unavailable", rank=None, points=None),
+            doubles=RawDisciplineRanking(status="ranked", rank=1900, points=None))
+        with patch.object(update_rankings, "enrich_with_baseline", side_effect=lambda value, **kwargs: value):
+            converted = update_rankings._observation_from_source(RawFakeSource(raw), RankingsData(), baseline_path=Path(self.temp_dir.name) / "baseline.json")
+        self.assertEqual("unavailable", converted.singles.availability)
+        self.assertEqual("confirmed", converted.doubles.availability)
+
     def test_raw_source_rejects_provider_name_mismatch_and_stale_date(self) -> None:
         raw = RawRankingObservation(
             source="atp-pdf",

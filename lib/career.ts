@@ -1,7 +1,7 @@
 import rawCareerData from "@/data/career.json";
 import rawRankingData from "@/data/rankings.json";
 import careerHighBaseline from "@/data/ranking_career_high_baseline.json";
-import type { CareerData, CareerEvent, RankingData, RankingSnapshot, SurfaceRecord } from "@/types";
+import type { CareerData, CareerEvent, RankingData, RankingDisciplineSnapshot, RankingSnapshot, SurfaceRecord } from "@/types";
 
 const data = rawCareerData as CareerData;
 const rankingData = rawRankingData as RankingData;
@@ -38,8 +38,13 @@ export const getCareerHighs = (): { singles: number | null; doubles: number | nu
     const candidates = [...active.values()]
       .map((snapshot) => snapshot[discipline].rank)
       .filter((rank): rank is number => rank !== null);
-    if (baseline.ranking_date <= snapshots[snapshots.length - 1].ranking_date) {
+    const latestDate = snapshots[snapshots.length - 1].ranking_date;
+    if (baseline.ranking_date <= latestDate) {
       candidates.push(baseline.rank);
+    }
+    const updates = careerHighBaseline.updates as Partial<Record<typeof discipline, { rank: number; ranking_date: string }[]>>;
+    for (const update of updates?.[discipline] ?? []) {
+      if (update.ranking_date <= latestDate) candidates.push(update.rank);
     }
     return candidates.length > 0 ? Math.min(...candidates) : null;
   };
@@ -56,6 +61,11 @@ export const formatRank = (value: number | null, approx = false): string => {
   if (value === null) return '—';
   const formatted = new Intl.NumberFormat('de-DE').format(value);
   return `${approx ? '~' : '#'}${formatted}`;
+};
+
+export const formatRankingDiscipline = (ranking: RankingDisciplineSnapshot | null | undefined): string => {
+  if (ranking?.availability === "unavailable") return "Information unavailable from source";
+  return formatRank(ranking?.rank ?? null);
 };
 
 export const inferResult = (event: CareerEvent): 'W' | 'L' | '—' => {

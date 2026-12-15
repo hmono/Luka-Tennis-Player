@@ -17,9 +17,25 @@ vi.mock('@/data/rankings.json', () => ({ default: {
   ],
 } }));
 
-import { getCareerHighs, getLatestRankingSnapshot, getLatestRankings, getRankingSnapshots } from '../career';
+vi.mock('@/data/ranking_career_high_baseline.json', () => ({ default: {
+  disciplines: {
+    singles: { rank: 1827, ranking_date: '2025-12-01' },
+    doubles: { rank: 1407, ranking_date: '2026-06-22' },
+  },
+  updates: {
+    doubles: [{ rank: 1350, ranking_date: '2026-10-05' }],
+    singles: [{ rank: 1000, ranking_date: '2026-10-06' }],
+  },
+} }));
+
+import { formatRankingDiscipline, getCareerHighs, getLatestRankingSnapshot, getLatestRankings, getRankingSnapshots } from '../career';
 
 describe('ranking accessors with verified history', () => {
+  it('distinguishes unavailable information from an absent rank', () => {
+    const base = { rank: null, points: null, career_high_rank: null, career_high_date: null };
+    expect(formatRankingDiscipline({ ...base, availability: 'unavailable' })).toBe('Information unavailable from source');
+    expect(formatRankingDiscipline(base)).toBe('—');
+  });
   it('orders history and selects the latest edition without inventing points or unranked values', () => {
     expect(getRankingSnapshots().map(item => item.id)).toEqual(['withdrawn', 'earlier', 'later']);
     expect(getLatestRankingSnapshot()?.ranking_date).toBe('2026-10-05');
@@ -27,13 +43,13 @@ describe('ranking accessors with verified history', () => {
     expect(getLatestRankings()?.doubles.rank).toBeNull();
   });
 
-  it('preserves historical career highs when a discipline becomes unranked', () => {
-    expect(getCareerHighs()).toEqual({ singles: 1800, doubles: 1400 });
+  it('includes dated baseline updates through the latest edition only', () => {
+    expect(getCareerHighs()).toEqual({ singles: 1800, doubles: 1350 });
   });
 
   it('keeps withdrawn facts and derived echoes for audit without promoting them to career highs', () => {
     expect(getRankingSnapshots()[0].singles.rank).toBe(1600);
     expect(getLatestRankings()?.singles.career_high_rank).toBe(1600);
-    expect(getCareerHighs()).toEqual({ singles: 1800, doubles: 1400 });
+    expect(getCareerHighs()).toEqual({ singles: 1800, doubles: 1350 });
   });
 });

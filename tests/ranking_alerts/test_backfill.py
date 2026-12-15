@@ -44,6 +44,14 @@ class BackfillTests(unittest.TestCase):
         return backfill(source=source, as_of="2026-10-05", rankings_path=self.path,
                         state_path=self.state, captured_at="2026-10-12T21:00:00Z", **kwargs)
 
+    def test_unavailable_survives_backfill(self):
+        from dataclasses import replace
+        class PartialSource(Source):
+            def fetch(self):
+                return replace(super().fetch(), singles=RawDisciplineRanking(status="unavailable", rank=None, points=None))
+        self.run_backfill(source=PartialSource(), apply=True)
+        self.assertEqual("unavailable", load_rankings(self.path).snapshots[-1].singles.availability)
+
     def test_default_is_read_only_and_creates_no_alert_intent(self):
         result = self.run_backfill()
         self.assertEqual("would_create", result.status)
