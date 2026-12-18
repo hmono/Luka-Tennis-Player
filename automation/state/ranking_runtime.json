@@ -2207,6 +2207,54 @@
           "rank": 1078
         }
       }
+    },
+    {
+      "at": "2026-12-18T17:29:29.750035Z",
+      "state": "NO_NEW_EDITION_OBSERVED",
+      "last_valid_date": "2026-12-14",
+      "error_code": null,
+      "provenance": {
+        "page_title": "Luka Bojicic Ono Tennis Player Profile | ITF",
+        "completed_at": "2026-12-18T17:29:32.108462Z",
+        "navigation_status": 200,
+        "source_ranking_date": "2026-12-14",
+        "navigation_error": null,
+        "source": "itf",
+        "cache_headers": {
+          "Date": "Fri, 18 Dec 2026 17:29:31 GMT",
+          "Cache-Control": "max-age=300"
+        },
+        "itf_player_id": "800625103",
+        "final_url": "https://www.world.tennis/en/players/luka-bojicic-ono/800625103/bra/mt/s/overview/",
+        "dom_identity": "Luka Bojicic Ono",
+        "atp_id": "B0UF",
+        "started_at": "2026-12-18T17:29:29.905192Z",
+        "page_kind": "athlete_profile",
+        "singles": {
+          "http_status": 200,
+          "retrieved_at": "2026-12-18T17:29:31.970250Z",
+          "ranking_date": null,
+          "cache_headers": {
+            "Date": "Fri, 18 Dec 2026 17:29:31 GMT",
+            "Cache-Control": "max-age=900, public",
+            "Last-Modified": "Fri, 18 Dec 2026 17:29:31 GMT"
+          },
+          "json_object": true,
+          "rank": null
+        },
+        "doubles": {
+          "http_status": 200,
+          "retrieved_at": "2026-12-18T17:29:32.108389Z",
+          "ranking_date": "2026-12-14",
+          "cache_headers": {
+            "Date": "Fri, 18 Dec 2026 17:29:32 GMT",
+            "Cache-Control": "no-cache",
+            "Last-Modified": "Fri, 18 Dec 2026 17:29:32 GMT"
+          },
+          "json_object": true,
+          "rank": 1078
+        }
+      }
     }
   ]
 }
