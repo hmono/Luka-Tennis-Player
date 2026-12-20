@@ -9,7 +9,7 @@
     {
       "surface": "Clay",
       "w": 25,
-      "l": 62
+      "l": 64
     },
     {
       "surface": "Grass",
@@ -23,6 +23,26 @@
     }
   ],
   "career_events": [
+    {
+      "date": "2026-12-14",
+      "season": "2026",
+      "category": "tournament",
+      "title": "M25 Lima Q-2R vs J. Sabina",
+      "location": "Lima",
+      "round": "Q-2R",
+      "source_note": "Lost 2-6 3-6",
+      "surface": "Clay"
+    },
+    {
+      "date": "2026-12-14",
+      "season": "2026",
+      "category": "tournament",
+      "title": "M25 Lima 1R doubles vs M. Echazu/J. Ramos Vasquez",
+      "location": "Lima",
+      "round": "1R",
+      "source_note": "Lost 0-6 7-6(6) 11-13 (w/ A. Souza)",
+      "surface": "Clay"
+    },
     {
       "date": "2026-12-07",
       "season": "2026",
@@ -1275,7 +1295,7 @@
       "season_end_rank": 1870
     }
   ],
-  "last_updated": "2026-12-13",
+  "last_updated": "2026-12-20",
   "surface_breakdown_baseline": [
     {
       "surface": "Hard (outdoor)",
