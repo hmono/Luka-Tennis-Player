@@ -95,6 +95,25 @@
         "career_high_rank": 1061,
         "career_high_date": "2026-11-30"
       }
+    },
+    {
+      "id": "sha256:4831275915e65559ad6a813ea879ec5e1333619aa55c4753d1c6bafa810af524",
+      "ranking_date": "2026-12-21",
+      "captured_at": "2026-12-22T18:54:28.505436Z",
+      "source": "itf",
+      "singles": {
+        "rank": null,
+        "points": null,
+        "career_high_rank": 1827,
+        "career_high_date": "2025-12-01",
+        "availability": "unavailable"
+      },
+      "doubles": {
+        "rank": 1059,
+        "points": null,
+        "career_high_rank": 1059,
+        "career_high_date": "2026-12-21"
+      }
     }
   ]
 }

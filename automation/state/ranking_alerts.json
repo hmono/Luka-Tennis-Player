@@ -44,6 +44,17 @@
       "sent_at": null,
       "provider": "callmebot",
       "last_error_code": null
+    },
+    {
+      "id": "sha256:3f2241534ab3ee2b30f5e13e648a11960848726e892e66d57ef757102e746ef9",
+      "snapshot_id": "sha256:4831275915e65559ad6a813ea879ec5e1333619aa55c4753d1c6bafa810af524",
+      "event_type": "weekly_digest",
+      "status": "pending",
+      "attempts": 0,
+      "created_at": "2026-12-22T18:54:28.505436Z",
+      "sent_at": null,
+      "provider": "callmebot",
+      "last_error_code": null
     }
   ]
 }
