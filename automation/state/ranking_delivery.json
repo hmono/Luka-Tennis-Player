@@ -1556,6 +1556,61 @@
       "risk": null,
       "http_status": null,
       "delivered_to_device": false
+    },
+    {
+      "event_id": "edition:2026-12-21",
+      "channel": "sporting",
+      "event_type": "edition_digest",
+      "state": "delivery_unknown",
+      "at": "2026-12-22T18:54:36.915592Z",
+      "message": "ATP Ranking — 2026-12-21\nSingles: informação indisponível na fonte | CH #1.827 (2025-12-01)\nDoubles: #1.059 (+19) | CH #1.059 (2026-12-21)\nNovo career high: Doubles #1.059",
+      "metadata": {
+        "snapshot_id": "sha256:4831275915e65559ad6a813ea879ec5e1333619aa55c4753d1c6bafa810af524",
+        "ranking_date": "2026-12-21",
+        "period": "2026-12-21"
+      },
+      "attempts": 1,
+      "attempt_id": "13f1dcee8f75471fb235944e718cd4bb",
+      "provider": "callmebot",
+      "error_code": "provider_response_ambiguous",
+      "next_attempt_at": null,
+      "risk": "possible_loss",
+      "http_status": null,
+      "delivered_to_device": false
+    },
+    {
+      "event_id": "ops:2b6fb04d8e03b7d8219db78de89a35a7071eef4aac634cb5048d497d7bfc9846",
+      "channel": "operational",
+      "event_type": "operational",
+      "state": "planned",
+      "at": "2026-12-22T18:54:36.916336Z",
+      "message": "ATP delivery delivery_unknown: edition:2026-12-21; code=provider_response_ambiguous; device delivery unknown. Automatic at-most-once policy: possible loss; no ambiguous replay.",
+      "metadata": {},
+      "attempts": 0,
+      "attempt_id": null,
+      "provider": null,
+      "error_code": null,
+      "next_attempt_at": null,
+      "risk": null,
+      "http_status": null,
+      "delivered_to_device": false
+    },
+    {
+      "event_id": "ops:2b6fb04d8e03b7d8219db78de89a35a7071eef4aac634cb5048d497d7bfc9846",
+      "channel": "operational",
+      "event_type": "operational",
+      "state": "suppressed",
+      "at": "2026-12-22T18:54:36.917019Z",
+      "message": "ATP delivery delivery_unknown: edition:2026-12-21; code=provider_response_ambiguous; device delivery unknown. Automatic at-most-once policy: possible loss; no ambiguous replay.",
+      "metadata": {},
+      "attempts": 0,
+      "attempt_id": null,
+      "provider": null,
+      "error_code": "actions_only",
+      "next_attempt_at": null,
+      "risk": null,
+      "http_status": null,
+      "delivered_to_device": false
     }
   ]
 }
