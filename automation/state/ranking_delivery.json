@@ -1633,6 +1633,28 @@
       "risk": null,
       "http_status": null,
       "delivered_to_device": false
+    },
+    {
+      "event_id": "status:2026-12-28",
+      "channel": "sporting",
+      "event_type": "weekly_status",
+      "state": "reserved",
+      "at": "2026-12-28T22:06:47.665221Z",
+      "message": "Ranking ATP — Luka Bojicic Ono\nÚltima edição: 21/12/2026\nSimples: informação indisponível na fonte\nDuplas: #1.059 (subiu 19) | melhor: #1.059\nVariação desde 14/12/2026.\nSem nova edição identificada na ITF.\nConsulta: 28/12/2026 às 19:06 (BRT).",
+      "metadata": {
+        "period": "2026-12-28",
+        "last_verified_date": "2026-12-21",
+        "checked_at": "2026-12-28T22:06:43.348155Z",
+        "status": "NO_NEW_EDITION_OBSERVED"
+      },
+      "attempts": 1,
+      "attempt_id": "f21d5f1c36434b5989161a67e58e8482",
+      "provider": "callmebot",
+      "error_code": null,
+      "next_attempt_at": null,
+      "risk": null,
+      "http_status": null,
+      "delivered_to_device": false
     }
   ]
 }
