@@ -101,6 +101,11 @@ class DisciplineRanking:
         _iso_date(self.career_high_date, required=False)
 
 
+def _validate_itf_rank(value: int | None, singles: DisciplineRanking) -> None:
+    if value is not None and (type(value) is not int or value <= 0 or singles.rank is not None):
+        raise DomainValidationError("invalid_world_tennis_rank")
+
+
 @dataclass(frozen=True, kw_only=True)
 class RankingObservation:
     atp_id: str
@@ -109,6 +114,7 @@ class RankingObservation:
     singles: DisciplineRanking
     doubles: DisciplineRanking
     source: str = "atptour"
+    world_tennis_singles_rank: int | None = None
 
     def __post_init__(self) -> None:
         if self.atp_id != PLAYER_ATP_ID or normalize_player_name(self.name) != normalize_player_name(PLAYER_NAME):
@@ -117,6 +123,7 @@ class RankingObservation:
         _validate_source(self.source)
         if not isinstance(self.singles, DisciplineRanking) or not isinstance(self.doubles, DisciplineRanking):
             raise DomainValidationError("atp_incomplete_observation")
+        _validate_itf_rank(self.world_tennis_singles_rank, self.singles)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -128,6 +135,7 @@ class RankingSnapshot:
     singles: DisciplineRanking
     doubles: DisciplineRanking
     source_revision_of: str | None = None
+    world_tennis_singles_rank: int | None = None
 
     def __post_init__(self) -> None:
         if not _SHA256_RE.fullmatch(self.id):
@@ -135,6 +143,7 @@ class RankingSnapshot:
         _iso_date(self.ranking_date)
         _utc_timestamp(self.captured_at)
         _validate_source(self.source)
+        _validate_itf_rank(self.world_tennis_singles_rank, self.singles)
         if self.source_revision_of is not None and not _SHA256_RE.fullmatch(self.source_revision_of):
             raise DomainValidationError("invalid_revision_reference")
 
@@ -292,6 +301,9 @@ def _canonical_observation(observation: RankingObservation) -> dict[str, Any]:
         "source": observation.source,
         "singles": _discipline_dict(observation.singles),
         "doubles": _discipline_dict(observation.doubles),
+        # Preserve canonical bytes for all historical ATP-only snapshots.
+        **({"world_tennis_singles_rank": observation.world_tennis_singles_rank}
+           if observation.world_tennis_singles_rank is not None else {}),
     }
 
 
@@ -329,6 +341,7 @@ def build_snapshot(
         singles=observation.singles,
         doubles=observation.doubles,
         source_revision_of=source_revision_of,
+        world_tennis_singles_rank=observation.world_tennis_singles_rank,
     )
 
 
@@ -340,6 +353,7 @@ def observation_from_snapshot(snapshot: RankingSnapshot) -> RankingObservation:
         source=snapshot.source,
         singles=snapshot.singles,
         doubles=snapshot.doubles,
+        world_tennis_singles_rank=snapshot.world_tennis_singles_rank,
     )
 
 
@@ -432,13 +446,15 @@ def _career_high(ranking: DisciplineRanking) -> str:
 
 def _discipline_line(label: str, ranking: DisciplineRanking, delta: DisciplineDelta | None) -> str:
     if ranking.availability == "unavailable":
-        rank_part = "informação indisponível na fonte"
+        rank_part = "posição ATP não confirmada"
+    elif ranking.rank is None:
+        rank_part = "sem classificação ATP"
+        if delta and delta.left_ranking:
+            rank_part += " (saiu do ranking)"
     elif delta is None:
         rank_part = _rank(ranking.rank)
     elif delta.entered_ranking:
         rank_part = f"{_rank(ranking.rank)} (entrou no ranking)"
-    elif delta.left_ranking:
-        rank_part = "não classificado (saiu do ranking)"
     elif delta.rank_delta is not None:
         rank_part = f"{_rank(ranking.rank)} ({'sem alteração' if delta.rank_delta == 0 else _signed(delta.rank_delta)})"
     else:
@@ -450,6 +466,13 @@ def _discipline_line(label: str, ranking: DisciplineRanking, delta: DisciplineDe
             points += f" ({_signed(delta.points_delta)})"
         line += f" | {points}"
     return line + _career_high(ranking)
+
+
+def world_tennis_line(snapshot: RankingSnapshot) -> str | None:
+    """Show the independently dated ITF singles rank outside the ATP lines."""
+    if snapshot.world_tennis_singles_rank is None:
+        return None
+    return f"Simples ITF World Tennis: {_rank(snapshot.world_tennis_singles_rank)}"
 
 
 def format_message(
@@ -473,6 +496,8 @@ def format_message(
         highs.append(f"Doubles {_rank(delta.doubles.new_career_high)}")
     if highs:
         lines.append("Novo career high: " + ", ".join(highs))
+    if extra := world_tennis_line(current):
+        lines.append(extra)
     return "\n".join(lines)
 
 
@@ -500,6 +525,8 @@ def snapshot_to_dict(snapshot: RankingSnapshot) -> dict[str, Any]:
         "singles": _discipline_dict(snapshot.singles),
         "doubles": _discipline_dict(snapshot.doubles),
     }
+    if snapshot.world_tennis_singles_rank is not None:
+        result["world_tennis_singles_rank"] = snapshot.world_tennis_singles_rank
     if snapshot.source_revision_of is not None:
         result["source_revision_of"] = snapshot.source_revision_of
     return result
@@ -508,7 +535,7 @@ def snapshot_to_dict(snapshot: RankingSnapshot) -> dict[str, Any]:
 def snapshot_from_dict(value: Any) -> RankingSnapshot:
     if not isinstance(value, Mapping):
         raise DomainValidationError("invalid_snapshot")
-    allowed = {"id", "ranking_date", "captured_at", "source", "singles", "doubles", "source_revision_of"}
+    allowed = {"id", "ranking_date", "captured_at", "source", "singles", "doubles", "source_revision_of", "world_tennis_singles_rank"}
     if not {"id", "ranking_date", "captured_at", "source", "singles", "doubles"}.issubset(value) or set(value) - allowed:
         raise DomainValidationError("invalid_snapshot")
     return RankingSnapshot(
@@ -519,6 +546,7 @@ def snapshot_from_dict(value: Any) -> RankingSnapshot:
         singles=discipline_from_dict(value["singles"]),
         doubles=discipline_from_dict(value["doubles"]),
         source_revision_of=value.get("source_revision_of"),
+        world_tennis_singles_rank=value.get("world_tennis_singles_rank"),
     )
 
 

@@ -65,6 +65,7 @@ def _backfill(*, source: RankingSource, as_of: str, rankings_path: Path, state_p
         raise RankingSourceError("ranking_source_identity_mismatch")
     observation = RankingObservation(
         atp_id=raw.atp_id, name=raw.name, source=raw.source, ranking_date=raw.ranking_date,
+        world_tennis_singles_rank=raw.world_tennis_singles_rank,
         singles=DisciplineRanking(rank=raw.singles.rank, points=raw.singles.points, availability="unavailable" if raw.singles.status == "unavailable" else "confirmed"),
         doubles=DisciplineRanking(rank=raw.doubles.rank, points=raw.doubles.points, availability="unavailable" if raw.doubles.status == "unavailable" else "confirmed"),
     )
@@ -74,7 +75,8 @@ def _backfill(*, source: RankingSource, as_of: str, rankings_path: Path, state_p
     existing = tuple(snapshot for snapshot in rankings.snapshots if snapshot.ranking_date == as_of)
     if existing:
         latest = existing[-1]
-        if latest.singles != candidate.singles or latest.doubles != candidate.doubles:
+        if (latest.singles != candidate.singles or latest.doubles != candidate.doubles
+                or latest.world_tennis_singles_rank != candidate.world_tennis_singles_rank):
             raise DomainValidationError("backfill_revision_requires_review")
         return BackfillOutcome("unchanged", rankings, latest.id, as_of)
     updated = RankingsData(

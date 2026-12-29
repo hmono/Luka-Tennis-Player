@@ -90,3 +90,35 @@ esperado antes da correção de cobertura.
 A correção não modifica snapshots nem recibos de envio em produção. A próxima
 coleta após publicação da versão registra a nova edição pelos mecanismos já
 existentes de persistência e deduplicação.
+
+## Simples em 28/12/2026
+
+O [teste de leitura do perfil de Luka](https://github.com/hmono/Luka-Tennis-Player/actions/runs/52608531692)
+em 29/12/2026 às 20h36 UTC confirmou o atleta B0UF / 800625103. O perfil
+omitiu ATP simples e retornou ITF World Tennis de simples #379 e ATP de
+duplas #1.096, ambos de 28/12. O teste fez zero chamadas ao provedor de
+mensagens e zero gravações de dados.
+
+A conferência independente dos relatórios alfabéticos completos da ATP com
+data de ranking de 28/12/2026 encontrou o seguinte.
+
+- Na [lista de simples](https://www.protennislive.com/posting/ramr/singles_entry_alpha.pdf),
+  página 5 de 47, Boitan é seguido por Bolangi. A busca em todas as páginas
+  também confirmou a ausência de Bojicic Ono, Luka (BRA).
+- Na [lista de duplas](https://www.protennislive.com/posting/ramr/doubles_entry_alpha.pdf),
+  página 6 de 56, Bojicic Ono, Luka (BRA) consta em #1.096, com 34 pontos.
+
+Esses links apontam para relatórios substituídos a cada publicação. O acesso
+automático ao PDF pelo GitHub retornou HTTP 403. O monitor continua usando
+o perfil oficial da ITF. A revisão de fonte `itf-atp-report` registra a
+verificação de simples apenas nessa edição, sem alterar a versão original
+nem os eventos de envio. Outra omissão na mesma data preserva a conferência.
+Uma posição explícita prevalece. Em edições seguintes, a ausência de um
+campo ATP não confirma por si só a saída do ranking.
+
+Quando faltar a posição ATP de simples, os dois avisos mostram, em linha
+própria, a posição ITF World Tennis se houver uma única posição inteira
+positiva da mesma edição. O campo opcional `world_tennis_singles_rank`
+pertence à edição e fica separado dos campos ATP. Não afeta pontos, recordes,
+variações nem entradas e saídas do ranking ATP. O resumo semanal preserva
+o recorde de simples mesmo se a posição atual não estiver confirmada.

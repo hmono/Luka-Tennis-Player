@@ -356,7 +356,7 @@ class AvailabilityTests(unittest.TestCase):
             self.assertFalse(delta.singles.has_changes)
             self.assertFalse(delta.singles.entered_ranking)
             self.assertFalse(delta.singles.left_ranking)
-        self.assertIn("Singles: informação indisponível na fonte", format_message(missing, compare_snapshots(previous, missing)))
+        self.assertIn("Singles: posição ATP não confirmada", format_message(missing, compare_snapshots(previous, missing)))
         self.assertNotIn("não classificado", format_message(missing, None))
 
     def test_existing_better_high_and_old_high_date_do_not_announce_record(self) -> None:

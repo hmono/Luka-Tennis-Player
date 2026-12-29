@@ -72,7 +72,8 @@ export interface RankingSnapshot {
   id: string;
   ranking_date: string;
   captured_at: string;
-  source: 'atptour' | 'itf';
+  source: 'atptour' | 'itf' | 'itf-atp-report';
+  world_tennis_singles_rank?: number;
   singles: RankingDisciplineSnapshot;
   doubles: RankingDisciplineSnapshot;
   source_revision_of?: string;

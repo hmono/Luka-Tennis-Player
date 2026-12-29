@@ -133,6 +133,26 @@
         "career_high_rank": 1059,
         "career_high_date": "2026-12-21"
       }
+    },
+    {
+      "id": "sha256:b46b0d77911d4310eca148445ebbd19583a41ec82c743b7f31a5a2df095645cf",
+      "ranking_date": "2026-12-28",
+      "captured_at": "2026-12-29T20:36:32.809926Z",
+      "source": "itf-atp-report",
+      "singles": {
+        "rank": null,
+        "points": null,
+        "career_high_rank": 1827,
+        "career_high_date": "2025-12-01"
+      },
+      "doubles": {
+        "rank": 1096,
+        "points": null,
+        "career_high_rank": 1059,
+        "career_high_date": "2026-12-21"
+      },
+      "world_tennis_singles_rank": 379,
+      "source_revision_of": "sha256:1d38390f6527fcb2ef5c82924e33aad6228ac242d70eead0b8449cf11de22e96"
     }
   ]
 }

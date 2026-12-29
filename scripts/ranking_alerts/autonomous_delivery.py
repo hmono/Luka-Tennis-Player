@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 from .domain import (
     DisciplineDelta, DisciplineRanking, RankingAlertState, RankingsData,
-    compare_snapshots, effective_snapshots,
+    compare_snapshots, effective_snapshots, world_tennis_line,
 )
 from .providers import DeliveryError, NotificationProvider
 from .storage import StorageError, _load_json, write_json_atomic
@@ -283,10 +283,12 @@ def _pretty_date(value: str) -> str:
 
 def _weekly_position(label: str, ranking: DisciplineRanking,
                      change: DisciplineDelta | None) -> str:
-    if getattr(ranking, "availability", "confirmed") == "unavailable":
-        return f"{label}: informação indisponível na fonte"
-    position = ("não classificado" if ranking.rank is None
-                else f"#{ranking.rank:,}".replace(",", "."))
+    if ranking.availability == "unavailable":
+        position = "posição ATP não confirmada"
+        change = None
+    else:
+        position = ("sem classificação ATP" if ranking.rank is None
+                    else f"#{ranking.rank:,}".replace(",", "."))
     if change is not None:
         if change.entered_ranking:
             position += " (entrou no ranking)"
@@ -331,6 +333,8 @@ def plan_weekly_status(ledger: DeliveryLedger, *, period: str, last_verified_dat
         ))
         if previous and not outdated:
             lines.append("Variação desde " + _pretty_date(previous.ranking_date) + ".")
+        if not outdated and (extra := world_tennis_line(current)):
+            lines.append(extra)
 
     if status == "NO_NEW_EDITION_OBSERVED":
         lines.append("Sem nova edição identificada na ITF.")
