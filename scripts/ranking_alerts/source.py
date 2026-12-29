@@ -78,6 +78,8 @@ class RawRankingObservation:
     ranking_date: str
     singles: RawDisciplineRanking
     doubles: RawDisciplineRanking
+    # Optional, same-edition ITF result. Never an ATP rank.
+    world_tennis_singles_rank: int | None = None
 
 
 class RankingSource(Protocol):

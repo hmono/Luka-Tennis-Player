@@ -5,7 +5,6 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from types import SimpleNamespace
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 sys.path.insert(0, str(SCRIPTS)) if str(SCRIPTS) not in sys.path else None
@@ -269,8 +268,9 @@ class AutonomousDeliveryTests(unittest.TestCase):
                 self.assertNotIn("Variação desde", message)
 
     def test_weekly_position_identifies_unavailable_source_data(self):
-        ranking = SimpleNamespace(availability="unavailable", rank=None, points=None)
-        self.assertEqual("Simples: informação indisponível na fonte",
+        ranking = DisciplineRanking(availability="unavailable", rank=None, points=None,
+                                    career_high_rank=1827, career_high_date="2025-12-01")
+        self.assertEqual("Simples: posição ATP não confirmada | melhor: #1.827",
                          _weekly_position("Simples", ranking, object()))
 
     def test_weekly_message_has_clear_fallback_for_source_error_and_no_data(self):

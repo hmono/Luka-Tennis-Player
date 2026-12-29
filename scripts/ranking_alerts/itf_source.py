@@ -257,13 +257,17 @@ def parse_capture(capture: ItfProfileCapture) -> RawRankingObservation:
         # No confirmed ATP publication, or conflicting publications. Missing
         # coverage stays explicitly unavailable; it never inherits a rank/date.
         raise RankingSourceError("ranking_source_incomplete")
+    edition = dates.pop()
     return RawRankingObservation(
         source=SOURCE_NAME,
         atp_id=PLAYER_ATP_ID,
         name=PLAYER_NAME,
-        ranking_date=dates.pop(),
+        ranking_date=edition,
         singles=singles,
         doubles=doubles,
+        world_tennis_singles_rank=(
+            _world_tennis_singles(capture.singles, edition) if singles.rank is None else None
+        ),
     )
 
 
@@ -360,12 +364,10 @@ class ItfRankingSource:
             self.last_telemetry = capture_telemetry(capture)
             observation = parse_capture(capture)
             self.last_telemetry["source_ranking_date"] = observation.ranking_date
-            if observation.singles.rank is None:
-                itf_rank = _world_tennis_singles(capture.singles, observation.ranking_date)
-                if itf_rank is not None:
-                    self.last_telemetry["world_tennis_singles"] = {
-                        "rank": itf_rank, "ranking_date": observation.ranking_date,
-                    }
+            if observation.world_tennis_singles_rank is not None:
+                self.last_telemetry["world_tennis_singles"] = {
+                    "rank": observation.world_tennis_singles_rank, "ranking_date": observation.ranking_date,
+                }
         except RankingSourceError as exc:
             self.last_telemetry.update({"error_code": exc.code, "completed_at": _utc_now()})
             raise

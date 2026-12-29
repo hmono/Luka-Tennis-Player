@@ -122,6 +122,7 @@ def _same_sporting_content(snapshot: RankingSnapshot, observation: RankingObserv
         snapshot.ranking_date == observation.ranking_date
         and snapshot.singles == observation.singles
         and snapshot.doubles == observation.doubles
+        and snapshot.world_tennis_singles_rank == observation.world_tennis_singles_rank
     )
 
 
@@ -447,9 +448,17 @@ def _observation_from_source(
         name=value.name,
         ranking_date=value.ranking_date,
         source=value.source,
+        world_tennis_singles_rank=value.world_tennis_singles_rank,
         singles=DisciplineRanking(rank=value.singles.rank, points=value.singles.points, availability="unavailable" if value.singles.status == "unavailable" else "confirmed"),
         doubles=DisciplineRanking(rank=value.doubles.rank, points=value.doubles.points, availability="unavailable" if value.doubles.status == "unavailable" else "confirmed"),
     )
+    # A missing ITF field cannot retract a verified ATP result for this exact
+    # edition. Never carry it forward or mask an explicit ATP correction.
+    previous = _latest_for_date(rankings.snapshots, observation.ranking_date)
+    if (previous is not None and previous.source == "itf-atp-report"
+            and previous.singles.availability == "confirmed" and previous.singles.rank is None
+            and value.source == "itf" and value.singles.status == "unavailable"):
+        observation = replace(observation, source=previous.source, singles=previous.singles)
     if rankings.snapshots and observation.ranking_date < rankings.snapshots[-1].ranking_date:
         raise RankingSourceError("ranking_source_stale")
 
