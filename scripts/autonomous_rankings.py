@@ -66,6 +66,9 @@ def run_cycle(*, source, root: Path, now: Callable[[], datetime], dry: bool = Fa
     emit_collection_summary(outcome.freshness if outcome else None,
                             source_telemetry=getattr(source, "last_telemetry", None), error_code=error)
     if dry:
+        if outcome and outcome.snapshot.singles.availability == "unavailable":
+            from ranking_alerts.atp_singles import qualify_report
+            result["atp_singles_report"] = qualify_report()
         result["writes"] = False
         result["provider_requests"] = 0
         return result

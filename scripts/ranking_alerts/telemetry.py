@@ -70,7 +70,7 @@ def safe_source_telemetry(value: Any) -> dict[str, Any]:
     # only its documented diagnostic contract, never arbitrary extra fields.
     keys = {"source", "atp_id", "itf_player_id", "started_at", "completed_at", "navigation_status", "navigation_error", "final_url", "page_title", "page_kind", "dom_identity", "cache_headers", "source_ranking_date", "error_code"}
     result = {key: value[key] for key in keys if key in value}
-    for discipline in ("singles", "doubles"):
+    for discipline in ("singles", "doubles", "world_tennis_singles"):
         entry = value.get(discipline)
         if isinstance(entry, Mapping):
             result[discipline] = {key: entry[key] for key in ("http_status", "retrieved_at", "ranking_date", "cache_headers", "json_object", "rank") if key in entry}

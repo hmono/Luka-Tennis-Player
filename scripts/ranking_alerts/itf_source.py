@@ -212,6 +212,21 @@ def _discipline(response: ItfOverviewResponse, discipline: str) -> tuple[RawDisc
     return RawDisciplineRanking(status="ranked", rank=rank, points=None), ranking_date
 
 
+def _world_tennis_singles(response: ItfOverviewResponse, edition: str) -> int | None:
+    """Optional ITF position, separate from ATP singles and its career high."""
+    entries = [entry for entry in response.payload["rankings"]
+               if isinstance(entry, Mapping) and entry.get("name") == "World Tennis Singles Ranking"]
+    if len(entries) != 1:
+        return None
+    rank = entries[0].get("rank")
+    try:
+        if type(rank) is int and rank > 0 and _ranking_date(entries[0].get("date")) == edition:
+            return rank
+    except RankingSourceError:
+        pass
+    return None
+
+
 def parse_capture(capture: ItfProfileCapture) -> RawRankingObservation:
     """Validate a capture and return the raw observation, or fail closed."""
 
@@ -345,6 +360,12 @@ class ItfRankingSource:
             self.last_telemetry = capture_telemetry(capture)
             observation = parse_capture(capture)
             self.last_telemetry["source_ranking_date"] = observation.ranking_date
+            if observation.singles.rank is None:
+                itf_rank = _world_tennis_singles(capture.singles, observation.ranking_date)
+                if itf_rank is not None:
+                    self.last_telemetry["world_tennis_singles"] = {
+                        "rank": itf_rank, "ranking_date": observation.ranking_date,
+                    }
         except RankingSourceError as exc:
             self.last_telemetry.update({"error_code": exc.code, "completed_at": _utc_now()})
             raise
