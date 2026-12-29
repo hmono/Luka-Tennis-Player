@@ -1,0 +1,64 @@
+name: Validate corrected WhatsApp ranking for 28 Dec 2026
+on:
+  push:
+    branches: ['validation/whatsapp-singles-20261228-7090251a']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.repository == 'hmono/Luka-Tennis-Player' && github.event.created && github.run_attempt == 1 && vars.ATP_RANKING_DELIVERY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7090251a126025a9e9a2b936510c0cf701234804
+          persist-credentials: false
+      - name: Send the approved corrected edition once to the configured recipient
+        env:
+          CALLMEBOT_API_KEY: ${{ secrets.CALLMEBOT_API_KEY }}
+          CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from io import BytesIO
+          import re
+          from urllib.request import HTTPRedirectHandler, build_opener
+          import update_rankings as rankings
+          from ranking_alerts.providers import CallMeBotProvider, DeliveryError
+
+          data = rankings.load_rankings(rankings.DEFAULT_RANKINGS_PATH)
+          item = data.snapshots[-1]
+          message = rankings._message_for_snapshot(data, item, "weekly_digest")
+          if (item.ranking_date != "2026-12-28" or item.world_tennis_singles_rank != 379
+                  or sha256(message.encode()).hexdigest() != "3d84bf5ec7c5ea6cfa88b5eb1641fbceff6d752a0fe5f7bbe696ddecaf076b07"):
+              raise SystemExit("Unexpected edition or format. Not sent.")
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          def request_once(request, timeout):
+              with build_opener(NoRedirect()).open(request, timeout=timeout) as response:
+                  print("provider_http_status=", response.status, flush=True)
+                  body = response.read(16385)
+                  # Report only fixed indicators. Never log the response or the request URL.
+                  queued = bool(re.search(rb"\bmessage\s+(?:has been\s+)?queued\b", body, re.I))
+                  negative = bool(re.search(rb"\b(?:invalid|failed|failure|error|denied)\b|not (?:queued|sent)", body, re.I))
+                  print("queue_marker=", queued, "error_marker=", negative, flush=True)
+                  reply = BytesIO(body)
+                  reply.status = response.status
+                  return reply
+
+          provider = CallMeBotProvider.from_env(max_attempts=1, opener=request_once)
+          print("validated_edition=2026-12-28 recipient=configured attempts_allowed=1", flush=True)
+          try:
+              receipt = provider.send(message=message, event_id="validation:2026-12-28:7090251a")
+          except DeliveryError as exc:
+              print("provider_result=", exc.code, "attempts=", exc.attempts, "automatic_retry=false")
+              raise SystemExit(1) from None
+          print("provider_result=", receipt.delivery_status, "accepted_at=", receipt.accepted_at)
+          PY
