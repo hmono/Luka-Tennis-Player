@@ -1711,6 +1711,27 @@
       "risk": null,
       "http_status": null,
       "delivered_to_device": false
+    },
+    {
+      "event_id": "edition:2026-12-28",
+      "channel": "sporting",
+      "event_type": "edition_digest",
+      "state": "planned",
+      "at": "2026-12-29T19:43:29.189448Z",
+      "message": "ATP Ranking — 2026-12-28\nSingles: informação indisponível na fonte | CH #1.827 (2025-12-01)\nDoubles: #1.096 (-37) | CH #1.059 (2026-12-21)",
+      "metadata": {
+        "snapshot_id": "sha256:1d38390f6527fcb2ef5c82924e33aad6228ac242d70eead0b8449cf11de22e96",
+        "ranking_date": "2026-12-28",
+        "period": "2026-12-28"
+      },
+      "attempts": 0,
+      "attempt_id": null,
+      "provider": null,
+      "error_code": null,
+      "next_attempt_at": null,
+      "risk": null,
+      "http_status": null,
+      "delivered_to_device": false
     }
   ]
 }
